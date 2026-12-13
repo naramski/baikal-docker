@@ -5,7 +5,7 @@ RUN apt update && apt upgrade -y
 RUN apt install -y wget unzip
 RUN docker-php-ext-install pdo pdo_mysql mysqli
 
-RUN wget -O /tmp/baikal.zip https://github.com/sabre-io/Baikal/releases/download/0.13.0/baikal-0.13.0.zip
+RUN wget -O /tmp/baikal.zip https://github.com/sabre-io/Baikal/releases/download/0.13.1/baikal-0.13.1.zip
 RUN unzip /tmp/baikal.zip -d /var/www/
 
 RUN rm -rf /var/www/html && ln -sT /var/www/baikal/html /var/www/html
