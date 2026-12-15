@@ -22,8 +22,12 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 # Rootless: Apache runs as www-data (uid 33) and listens on port 8080, because a
 # non-root user cannot bind a port below 1024. The run, lock and log directories
 # of the base image are already writable by www-data.
-RUN sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
- && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' /etc/apache2/sites-available/000-default.conf
+RUN sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf
+
+# Virtual host on 8080, with the https redirect of /.well-known/caldav|carddav
+# behind a reverse proxy (needs mod_rewrite, see apache/000-default.conf).
+COPY apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+RUN a2enmod rewrite
 
 USER www-data
 EXPOSE 8080

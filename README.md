@@ -53,6 +53,17 @@ Earlier images (only published as `latest`) ran Apache as root on port `80`:
 when you upgrade from one of them, change the published port (`8080:80` becomes `8080:8080`) and the
 owner of the volumes.
 
+## Behind a reverse proxy
+
+`/.well-known/caldav` and `/.well-known/carddav` (CalDAV / CardDAV discovery)
+redirect to `/dav.php`. Behind a TLS reverse proxy, Apache receives plain HTTP
+and the redirect of Baikal's `.htaccess` would point to `http://`. When the
+proxy sends `X-Forwarded-Proto: https`, the virtual host of the image
+(`apache/000-default.conf`, `mod_rewrite`) redirects to
+`https://<Host>/dav.php` instead. The proxy must set this header itself
+(Traefik, nginx `proxy_set_header X-Forwarded-Proto $scheme`) and pass the
+public `Host` header.
+
 ## Versions
 
 The Baikal version is set by `ARG BAIKAL_VERSION` in the `Dockerfile`. Each push
