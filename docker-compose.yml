@@ -1,0 +1,19 @@
+services:
+
+  db:
+    image: mariadb:10.11
+    environment:
+      - MYSQL_ROOT_PASSWORD=secret
+      - MYSQL_DATABASE=baikal
+      - MYSQL_USER=baikal
+      - MYSQL_PASSWORD=mlqkdqmlkd
+    ports:
+      - "3306:3306"
+
+  baikal:
+    build: .
+    ports:
+      - "80:80"
+    depends_on:
+      - db
+

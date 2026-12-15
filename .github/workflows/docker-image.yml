@@ -37,8 +37,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
 
+      # Baikal version built by the Dockerfile (ARG BAIKAL_VERSION), used as image tag.
+      - name: Read Baikal version
+        id: baikal
+        run: |
+          version=$(sed -n 's/^ARG BAIKAL_VERSION=//p' "${{ steps.paths.outputs.dockerfile_path }}")
+          test -n "$version" || { echo "ARG BAIKAL_VERSION not found in the Dockerfile"; exit 1; }
+          echo "version=$version" >> $GITHUB_OUTPUT
+
       # Configure the Docker image tags based on the Git reference.
-      # The configuration here will push the `main` branch as `latest` and version tags as semver tags.
+      # A push on master publishes `latest` and the Baikal version (e.g. `0.13.1`), so that
+      # deployments can pin a version. Git tags v*.*.* are published as semver tags.
       # See https://github.com/docker/metadata-action?tab=readme-ov-file#semver
       - name: Generate Docker image tags
         id: meta
@@ -46,8 +55,9 @@ jobs:
         with:
           images: ${{ env.DOCKER_REPOSITORY_NAME }}
           tags: |
-            # set latest tag for main branch
+            # set latest tag and the Baikal version for main branch
             type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', 'master') }}
+            type=raw,value=${{ steps.baikal.outputs.version }},enable=${{ github.ref == format('refs/heads/{0}', 'master') }}
             type=semver,pattern={{version}}
 
       # Configure Docker Buildx.

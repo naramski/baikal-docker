@@ -1,7 +1,7 @@
 # Baikal Docker image
 
 This image runs [Baikal](https://sabre.io/baikal/), a CalDAV and CardDAV server,
-with Apache and PHP. It builds Baikal 0.13.0 on `php:8.4-apache`.
+with Apache and PHP. It builds Baikal 0.13.1 on `php:8.4-apache`.
 
 ## Run
 
@@ -16,7 +16,7 @@ Run it with persistent Baikal data:
 ```sh
 docker run -d \
   --name baikal \
-  --publish 8080:80 \
+  --publish 8080:8080 \
   --volume baikal-config:/var/www/baikal/config \
   --volume baikal-data:/var/www/baikal/Specific \
   baikal
@@ -39,7 +39,24 @@ you're upgrading an installation that already mounts a volume at
 `/var/www/baikal`, keep using that mount to retain its existing configuration
 and data. Use the two mounts shown above for new installations.
 
-## Ports and commands
+## Ports, user and commands
 
-Apache listens on container port `80`. The example publishes it on host port
-`8080`. The default command is `apache2-foreground`.
+The image runs rootless: Apache runs as `www-data` (uid 33, gid 33) and listens
+on container port `8080`. The default command is `apache2-foreground`.
+
+The mounted volumes must be writable by uid 33. Docker named volumes get the
+owner of the image directory, but a bind mount or a network share (NFS) must be
+changed by hand, for example `chown -R 33:33 <dir>` (in Kubernetes, an
+initContainer running as root).
+
+Earlier images (only published as `latest`) ran Apache as root on port `80`:
+when you upgrade from one of them, change the published port (`8080:80` becomes `8080:8080`) and the
+owner of the volumes.
+
+## Versions
+
+The Baikal version is set by `ARG BAIKAL_VERSION` in the `Dockerfile`. Each push
+on `master` publishes `naramski/baikal:latest` and `naramski/baikal:<version>`
+(for example `0.13.1`) on Docker Hub. A git tag `vX.Y.Z` publishes `X.Y.Z`.
+
+Pin a version (and its digest) in deployments rather than `latest`.
